@@ -1,73 +1,91 @@
-# React + TypeScript + Vite
+# Agent Farm Lab
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[![Deploy](https://github.com/altaskur/agent-farm-lab/actions/workflows/deploy.yml/badge.svg)](https://github.com/altaskur/agent-farm-lab/actions/workflows/deploy.yml)
 
-Currently, two official plugins are available:
+Sandbox 3D para experimentar con agentes de IA en un entorno de juego interactivo. Es un juego de granja isométrico en el que puedes plantar, cultivar y vender calabazas... o dejar que un agente lo haga por ti.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Demo en vivo → [altaskur.github.io/agent-farm-lab](https://altaskur.github.io/agent-farm-lab/)**
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Concepto
 
-## Expanding the ESLint configuration
+El juego es completamente jugable con teclado, pero su verdadero propósito es servir de entorno de pruebas para agentes de IA conectados vía WebSocket. Un agente externo (pensado para conectarse mediante un servidor MCP) puede observar el estado del mundo en tiempo real y enviar acciones — moverse, plantar, cosechar, vender — como si fuera un jugador.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+El bridge impone las mismas restricciones que tendría un jugador humano: el agente debe estar físicamente cerca de un plot para interactuar con él, igual que tú.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **React 19** + **TypeScript**
+- **Three.js** vía `@react-three/fiber` y `@react-three/drei`
+- **Rapier** (`@react-three/rapier`) para física
+- **Zustand** para estado global
+- **Tailwind CSS** para el HUD
+- **Vite** como bundler
+
+---
+
+## Instalación y desarrollo
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+La app arranca en `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Controles
+
+| Tecla | Acción |
+|---|---|
+| `WASD` / Flechas | Mover al personaje |
+| `Espacio` | Interactuar (plantar / cosechar / abrir tienda) |
+| `ESC` | Pausa / Menú |
+
+Acércate al NPC morado para abrir la tienda y vender calabazas.
+
+---
+
+## WebSocket bridge
+
+El juego expone un cliente WebSocket que intenta conectarse a `ws://localhost:3001`. Cuando hay conexión activa, el agente externo puede:
+
+- Recibir el estado del mundo automáticamente cada vez que cambia.
+- Enviar comandos de movimiento y acción.
+
+El servidor MCP que implementa el protocolo vive en un repositorio separado. El bridge se activa desde el panel de control visible en la esquina de la pantalla durante el juego.
+
+### Protocolo (mensajes del agente → juego)
+
+| Tipo | Payload | Descripción |
+|---|---|---|
+| `get_state` | — | Solicita snapshot del estado actual |
+| `move` | `{ forward, backward, left, right }` | Movimiento continuo |
+| `move_stop` | — | Para el movimiento |
+| `move_to` | `{ plotId? \| merchant? \| x?, z? }` | Navegación automática a un destino |
+| `plant` | `{ plotId }` | Planta una semilla (requiere proximidad) |
+| `harvest` | `{ plotId }` | Cosecha un plot maduro (requiere proximidad) |
+| `sell` | `{ amount }` | Vende calabazas al mercader (requiere proximidad) |
+| `thought` | `{ text, duration? }` | Muestra un bocadillo de pensamiento sobre el personaje |
+
+### Mensajes del juego → agente
+
+| Tipo | Descripción |
+|---|---|
+| `state` | Snapshot con `coins`, `pumpkinsOwned`, `plots[]`, `playerPosition`, `marketPrice`, `seedCost`, `marketEvent` |
+| `arrived` | Notifica que el agente llegó al destino de `move_to` |
+
+---
+
+## Build y despliegue
+
+```bash
+npm run build   # genera dist/
+npm run preview # sirve el build en local
 ```
+
+El despliegue a GitHub Pages es automático en cada push a `main` vía GitHub Actions.
