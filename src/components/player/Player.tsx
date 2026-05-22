@@ -16,7 +16,7 @@ export const Player = () => {
   const raycasterRef = useRef(new THREE.Raycaster());
   const currentAnim = useRef<string>('idle');
 
-  const { scene, animations } = useGLTF('/models/farmer/character-a.glb');
+  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/farmer/character-a.glb`);
   const { actions } = useAnimations(animations, visualRef);
 
   const { scene: threeScene } = useThree();
@@ -345,4 +345,4 @@ export const Player = () => {
   );
 };
 
-useGLTF.preload('/models/farmer/character-a.glb');
+useGLTF.preload(`${import.meta.env.BASE_URL}models/farmer/character-a.glb`);

@@ -37,7 +37,7 @@ const HighlightRing = () => {
 
 export const Merchant = () => {
   const groupRef = useRef<THREE.Group>(null);
-  const { scene, animations } = useGLTF('/models/merchant/character-b.glb');
+  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/merchant/character-b.glb`);
   const { actions } = useAnimations(animations, groupRef);
   const highlightedId = useGameStore((state) => state.highlightedId);
   const isHighlighted = highlightedId === NPC_ID;
@@ -62,4 +62,4 @@ export const Merchant = () => {
   );
 };
 
-useGLTF.preload('/models/merchant/character-b.glb');
+useGLTF.preload(`${import.meta.env.BASE_URL}models/merchant/character-b.glb`);

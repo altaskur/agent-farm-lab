@@ -31,7 +31,7 @@ function buildHexGrid(halfSize: number) {
 }
 
 const GrassTerrain = ({ size }: { size: number }) => {
-  const { scene: grassScene } = useGLTF('/models/terrain/grass.glb');
+  const { scene: grassScene } = useGLTF(`${import.meta.env.BASE_URL}models/terrain/grass.glb`);
   const positions = useMemo(() => buildHexGrid(size / 2), [size]);
 
   return (
@@ -63,4 +63,4 @@ export const Ground = ({ size }: GroundProps) => {
   );
 };
 
-useGLTF.preload('/models/terrain/grass.glb');
+useGLTF.preload(`${import.meta.env.BASE_URL}models/terrain/grass.glb`);

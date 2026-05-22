@@ -14,7 +14,7 @@ interface PlotProps {
 }
 
 const PumpkinModel = () => {
-  const { scene } = useGLTF('/models/pumpkin/pumpkin.glb');
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/pumpkin/pumpkin.glb`);
   const clone = useMemo(() => scene.clone(true), [scene]);
   return <primitive object={clone} scale={2.5} position={[0, 0.05, 0]} />;
 };
@@ -138,4 +138,4 @@ export const Plot = ({ id, position, status, plantedAt }: PlotProps) => {
   );
 };
 
-useGLTF.preload('/models/pumpkin/pumpkin.glb');
+useGLTF.preload(`${import.meta.env.BASE_URL}models/pumpkin/pumpkin.glb`);
